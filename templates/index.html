@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PPE Safety Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="page-bg">
+    <nav class="navbar">
+        <div class="logo">PPE Vision<span>AI</span></div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/live">Live Detection</a>
+            <a href="/violations">Violations</a>
+            <a href="/search">Vector Search</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div>
+            <p class="tag">YOLOv8 + CLIP + ChromaDB</p>
+            <h1>Real-Time PPE Safety Monitoring</h1>
+            <p class="subtitle">
+                Detect helmet, IFR suit, safety boots and store unsafe events for intelligent semantic search.
+            </p>
+
+            <div class="hero-actions">
+                <a href="/violations" class="btn primary">View Violations</a>
+                <a href="/search" class="btn secondary">Search Incidents</a>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <h3>System Flow</h3>
+            <p>Webcam Detection</p>
+            <span>↓</span>
+            <p>Violation Image + CSV</p>
+            <span>↓</span>
+            <p>CLIP Embeddings</p>
+            <span>↓</span>
+            <p>ChromaDB Search</p>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <p>Total Violations</p>
+            <h2>{{ total }}</h2>
+        </div>
+
+        <div class="stat-card danger">
+            <p>Missing Helmet</p>
+            <h2>{{ helmet_missing }}</h2>
+        </div>
+
+        <div class="stat-card warning">
+            <p>Missing Boots</p>
+            <h2>{{ boot_missing }}</h2>
+        </div>
+
+        <div class="stat-card cyan">
+            <p>Missing IFR Suit</p>
+            <h2>{{ ifr_missing }}</h2>
+        </div>
+    </section>
+
+    <section class="control-panel">
+        <div class="control-header">
+            <p class="tag">System Controls</p>
+            <h2>Database & Violation Management</h2>
+            <p>Manage saved violation records, ChromaDB embeddings, and re-indexing.</p>
+        </div>
+
+        <div class="control-grid">
+            <form method="POST" action="/clear-violations" onsubmit="return confirm('Delete all violation images and CSV logs?');">
+                <button class="control-btn danger" type="submit">
+                    Clear Violations
+                    <span>Deletes images + violations.csv</span>
+                </button>
+            </form>
+
+            <form method="POST" action="/clear-chroma" onsubmit="return confirm('Clear all ChromaDB vector records?');">
+                <button class="control-btn warning" type="submit">
+                    Clear Vector DB
+                    <span>Deletes indexed embeddings</span>
+                </button>
+            </form>
+
+            <form method="POST" action="/reindex-chroma" onsubmit="return confirm('Re-index current saved violations into ChromaDB?');">
+                <button class="control-btn primary" type="submit">
+                    Re-index ChromaDB
+                    <span>Builds search index from CSV/images</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    {% if latest %}
+    <section class="latest-section">
+        <h2>Latest Violation</h2>
+
+        <div class="latest-card">
+            <img src="{{ latest.image_url }}" alt="Latest violation">
+
+            <div>
+                <span class="badge">UNSAFE</span>
+                <h3>{{ latest.timestamp }}</h3>
+                <p><strong>Primary Missing:</strong> {{ latest.primary_missing }}</p>
+                <p><strong>Secondary Missing:</strong> {{ latest.secondary_missing }}</p>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+</body>
+</html>

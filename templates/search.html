@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vector Search</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="page-bg">
+    <nav class="navbar">
+        <div class="logo">PPE Vision<span>AI</span></div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/live">Live Detection</a>
+            <a href="/violations">Violations</a>
+            <a href="/search">Vector Search</a>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <p class="tag">ChromaDB Semantic Search</p>
+        <h1>Search Safety Violations</h1>
+        <p>Search using natural language like “worker without helmet” or “missing safety boots”.</p>
+    </section>
+
+    <form method="POST" class="search-box">
+        <input
+            type="text"
+            name="query"
+            placeholder="Search violation, e.g. worker without helmet"
+            value="{{ query }}"
+            required
+        >
+        <button type="submit">Search</button>
+    </form>
+
+    {% if results %}
+    <section class="violation-grid">
+        {% for r in results %}
+            {% if r.error %}
+                <div class="empty-box">
+                    <h2>Search Error</h2>
+                    <p>{{ r.error }}</p>
+                    <p>Make sure you ran: python scripts/index_violations_to_chroma.py</p>
+                </div>
+            {% else %}
+                <div class="violation-card">
+                    <img src="{{ r.image_url }}" alt="Search result">
+
+                    <div class="card-content">
+                        <span class="badge">MATCH</span>
+                        <h3>{{ r.timestamp }}</h3>
+                        <p><strong>Status:</strong> {{ r.status }}</p>
+                        <p><strong>Missing:</strong> {{ r.primary_missing }}</p>
+                        <p><strong>Distance:</strong> {{ r.distance }}</p>
+                        <p class="small-id">ID: {{ r.id }}</p>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </section>
+    {% endif %}
+</div>
+
+</body>
+</html>

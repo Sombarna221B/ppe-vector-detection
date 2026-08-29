@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live PPE Detection</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="page-bg">
+    <nav class="navbar">
+        <div class="logo">PPE Vision<span>AI</span></div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/live">Live Detection</a>
+            <a href="/violations">Violations</a>
+            <a href="/search">Vector Search</a>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <p class="tag">Real-Time Monitoring</p>
+        <h1>Live PPE Detection Stream</h1>
+        <p>
+            Webcam frames are processed by YOLOv8 in the backend and streamed here with PPE boxes and SAFE/UNSAFE status.
+        </p>
+    </section>
+
+    <section class="live-layout">
+        <div class="live-video-card">
+            <div class="camera-controls">
+                <button class="control-btn primary small-control" onclick="startCamera()">Start Camera</button>
+                <button class="control-btn danger small-control" onclick="stopCamera()">Stop Camera</button>
+            </div>
+            <div id="cameraPlaceholder" class="camera-placeholder">
+                <h3>Camera is OFF</h3>
+                <p>Click Start Camera to begin live PPE detection.</p>
+            </div>
+            <img id="liveFeed" class="hidden-feed" src="" alt="Live PPE detection stream">
+        </div>
+        <script>
+            function startCamera() {
+                const liveFeed = document.getElementById("liveFeed");
+                const placeholder = document.getElementById("cameraPlaceholder");
+                liveFeed.src = "/video_feed?t" + new Date().getTime();
+                liveFeed.classList.remove("hidden-feed");
+                placeholder.style.display = "none";
+            }
+            function stopCamera() {
+                const liveFeed = document.getElementById("liveFeed");
+                const placeholder = document.getElementById("cameraPlaceholder");
+                liveFeed.src = "";
+                liveFeed.classList.add("hidden-feed");
+                placeholder.style.display = "flex";
+            }
+        </script>
+        
+        <div class="live-info-card">
+            <span class="badge">LIVE</span>
+            <h2>Monitoring Active</h2>
+            <p>
+                Keep this page open while monitoring. Unsafe frames are saved automatically into
+                <strong>static/violations</strong> and logged into <strong>logs/violations.csv</strong>.
+            </p>
+
+            <div class="live-steps">
+                <p>1. Open live detection page</p>
+                <p>2. Show worker/person in webcam</p>
+                <p>3. Unsafe cases are saved automatically</p>
+                <p>4. Re-index ChromaDB from dashboard</p>
+            </div>
+
+            <a href="/violations" class="btn primary">View Saved Violations</a>
+        </div>
+    </section>
+</div>
+
+</body>
+</html>

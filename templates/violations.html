@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Violation History</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="page-bg">
+    <nav class="navbar">
+        <div class="logo">PPE Vision<span>AI</span></div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/live">Live Detection</a>
+            <a href="/violations">Violations</a>
+            <a href="/search">Vector Search</a>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <p class="tag">Incident Gallery</p>
+        <h1>Violation History</h1>
+        <p>All unsafe frames saved by the live detection system.</p>
+    </section>
+
+    {% if violations %}
+    <section class="violation-grid">
+        {% for v in violations %}
+        <div class="violation-card">
+            <img src="{{ v.image_url }}" alt="Violation image">
+
+            <div class="card-content">
+                <span class="badge">UNSAFE</span>
+                <h3>{{ v.timestamp }}</h3>
+                <p><strong>Missing:</strong> {{ v.primary_missing }}</p>
+                <p><strong>Secondary:</strong> {{ v.secondary_missing }}</p>
+                <p class="small-id">ID: {{ v.id }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+    {% else %}
+    <div class="empty-box">
+        <h2>No violations found</h2>
+        <p>Run detection first and create at least one unsafe event.</p>
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
